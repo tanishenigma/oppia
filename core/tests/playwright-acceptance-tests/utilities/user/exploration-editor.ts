@@ -2656,6 +2656,32 @@ export class ExplorationEditor extends BaseUser {
     await expect(caseToggle).toHaveAttribute('aria-pressed', 'false');
   }
 
+  async expectShortcutsToKeepLettersInAllowedVariablesEditor(): Promise<void> {
+    const selectedLetters = this.page
+      .locator(customizeInteractionBodySelector)
+      .locator(`${customCharactersSelector} > div`);
+
+    await this.page.keyboard.press('g');
+    await expect(selectedLetters).toHaveText(['g']);
+
+    for (const shortcut of [
+      'Control+b',
+      'Meta+k',
+      'Alt+z',
+      'Control+Backspace',
+    ]) {
+      await this.page.keyboard.press(shortcut);
+      await expect(selectedLetters).toHaveText(['g']);
+    }
+
+    await this.page.keyboard.press('Shift+A');
+    await expect(selectedLetters).toHaveText(['g', 'A']);
+    await this.page.keyboard.press('Backspace');
+    await expect(selectedLetters).toHaveText(['g']);
+    await this.page.keyboard.press('Backspace');
+    await expect(selectedLetters).toHaveCount(0);
+  }
+
   /**
    * Adds an Image Region interaction with the established image fixture.
    */

@@ -35,7 +35,6 @@ describe('OnScreenKeyboard', function () {
     fixture = TestBed.createComponent(AllowedVariablesEditorComponent);
     component = fixture.componentInstance;
     component.value = [];
-    component.ngOnInit();
   });
 
   it('should update letters list', function () {
@@ -127,6 +126,31 @@ describe('OnScreenKeyboard', function () {
 
     expect(component.value).toEqual(['A']);
     expect(component.lettersAreLowercase).toBeTrue();
+  });
+
+  it('should not change the letters on browser shortcuts', () => {
+    component.value = ['x'];
+    fixture.detectChanges();
+
+    [{ctrlKey: true}, {metaKey: true}, {altKey: true}].forEach(modifier =>
+      ['b', 'Backspace'].forEach(key => {
+        window.dispatchEvent(new KeyboardEvent('keydown', {key, ...modifier}));
+        expect(component.value).toEqual(['x']);
+      })
+    );
+  });
+
+  it('should stop listening for keys once destroyed', () => {
+    fixture.detectChanges();
+    fixture.destroy();
+    const newFixture = TestBed.createComponent(AllowedVariablesEditorComponent);
+    newFixture.componentInstance.value = [];
+    newFixture.detectChanges();
+
+    window.dispatchEvent(new KeyboardEvent('keydown', {key: 'a'}));
+
+    expect(newFixture.componentInstance.value).toEqual(['a']);
+    expect(component.value).toEqual([]);
   });
 
   it('should keep focus on the case toggle in both alphabets', () => {

@@ -20,9 +20,14 @@
 // may be additional customization options for the editor that should be passed
 // in via initArgs.
 
-import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  HostListener,
+  Input,
+  Output,
+} from '@angular/core';
 import {AppConstants} from 'app.constants';
-import {WindowRef} from 'services/contextual/window-ref.service';
 import {GuppyInitializationService} from 'services/guppy-initialization.service';
 
 @Component({
@@ -30,7 +35,7 @@ import {GuppyInitializationService} from 'services/guppy-initialization.service'
   templateUrl: './allowed-variables-editor.component.html',
   styleUrls: ['./allowed-variables-editor.component.css'],
 })
-export class AllowedVariablesEditorComponent implements OnInit {
+export class AllowedVariablesEditorComponent {
   // These properties are initialized using Angular lifecycle hooks
   // and we need to do non-null assertion. For more information, see
   // https://github.com/oppia/oppia/wiki/Guide-on-defining-types#ts-7-1
@@ -72,10 +77,7 @@ export class AllowedVariablesEditorComponent implements OnInit {
     | typeof AppConstants.CUSTOM_LETTERS_LATIN_TAB
     | typeof AppConstants.CUSTOM_LETTERS_GREEK_TAB = this.latinTab;
 
-  constructor(
-    private guppyInitializationService: GuppyInitializationService,
-    private windowRef: WindowRef
-  ) {}
+  constructor(private guppyInitializationService: GuppyInitializationService) {}
 
   updateLettersList(letter: string): void {
     let index = this.value.indexOf(letter);
@@ -115,7 +117,11 @@ export class AllowedVariablesEditorComponent implements OnInit {
     return document.getElementsByClassName('custom-letters-div')?.length !== 0;
   }
 
+  @HostListener('window:keydown', ['$event'])
   keyDownCallBack(e: KeyboardEvent): void {
+    if (e.ctrlKey || e.metaKey || e.altKey) {
+      return;
+    }
     if (this.isCustomizationArgOpen()) {
       let keyPressed = e.key;
       if (keyPressed === 'Backspace') {
@@ -130,12 +136,6 @@ export class AllowedVariablesEditorComponent implements OnInit {
         this.updateLettersList(keyPressed);
       }
     }
-  }
-
-  ngOnInit(): void {
-    this.windowRef.nativeWindow.addEventListener('keydown', e =>
-      this.keyDownCallBack(e)
-    );
   }
 }
 

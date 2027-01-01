@@ -451,6 +451,7 @@ test.describe('Exploration Editor', function () {
       'Customize Interaction (Algebraic Expression Input)'
     );
     await explorationEditor.expectShiftTabToMoveFocusBackwardsInAllowedVariablesEditor();
+    await explorationEditor.expectShortcutsToKeepLettersInAllowedVariablesEditor();
     // Customize Algebraic Expression interaction.
     await explorationEditor.customizeAlgebraicExpressionInputInteraction(
       'ab',
@@ -497,6 +498,7 @@ test.describe('Exploration Editor', function () {
       'Customize Interaction (Math Equation Input)'
     );
     await explorationEditor.expectShiftTabToMoveFocusBackwardsInAllowedVariablesEditor();
+    await explorationEditor.expectShortcutsToKeepLettersInAllowedVariablesEditor();
     // Customize Math Equation interaction.
     await explorationEditor.customizeAlgebraicExpressionInputInteraction(
       'xyz',
